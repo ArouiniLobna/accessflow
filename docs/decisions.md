@@ -272,3 +272,23 @@ simulated browser can't compute rendered colours, and landmarks, because the tes
 render parts of the page on their own. Both are checked by hand, along with keyboard
 use, screen reader output, zoom, reflow and contrast themes, and the results are
 written down in docs/accessibility-testing.md.
+
+## Talking to language models through one small interface
+
+The app never calls an AI provider directly. Everything goes through one interface:
+a request goes in (instructions, the specific job, a cap on reply length) and a reply
+comes out (the text, which model answered, and how many tokens it used). Providers
+only move text; checking that a reply is usable happens in one place in our own code,
+so every provider gets the same checks. Providers turn their own errors into a single
+error type, so switching providers doesn't mean rewriting error handling.
+
+A mock provider follows the same interface. It returns scripted replies and errors,
+records what it was sent, and always labels itself "mock" with estimated token
+counts, so a mock reply can never be mistaken for a real one. All development and
+tests run on it, for free.
+
+## A type checker for the backend
+
+The provider interface is a Python Protocol, which Python itself never checks. mypy
+now runs locally and in CI, so a provider that doesn't match the interface fails the
+build, the same way a broken interface does in TypeScript.

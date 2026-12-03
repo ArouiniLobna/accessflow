@@ -35,6 +35,9 @@ jobs:
       - name: Lint
         run: uv run ruff check .
 
+      - name: Type check
+        run: uv run mypy
+
       - name: Run tests, including the API contract check
         run: uv run pytest
 

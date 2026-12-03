@@ -21,3 +21,8 @@ def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
