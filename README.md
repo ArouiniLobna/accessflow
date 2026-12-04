@@ -113,6 +113,7 @@ lives in plain Python services that don't know HTTP exists, which makes them eas
 test and easy to reuse later. The reasoning behind the bigger choices is in
 [docs/decisions.md](docs/decisions.md), and what's done and what's next is in
 [docs/roadmap.md](docs/roadmap.md).
+Security thinking, including prompt injection, is in [docs/security.md](docs/security.md).
 
 ## A note on what this isn't
 

@@ -337,3 +337,17 @@ variables or a local .env file, and validated when the server starts, so a typo
 stops it straight away. `.env.example` lists every setting; `.env` itself is never
 committed. While the app runs on the mock provider, it returns a demo explanation
 that says plainly no AI model was used, and the response is marked as mock.
+
+## Defending against prompt injection
+
+The issue data in a prompt comes from someone else's page, so it's treated as hostile.
+`<` and `>` are escaped inside it, which makes it impossible to close the data block
+early or plant fake tags, while the model still reads the exact HTML. I considered a
+random block name per request instead, but escaping keeps prompts identical for the
+same issue, which matters for tests and evaluations. Every text field is capped, the
+instructions explain that the data may be trying to manipulate the model, and the
+model is asked to flag anything that looks like instructions. The prompt version
+moved to v2, so no answer from the weaker prompt is reused.
+
+The main protection is still that the model can't do anything: no tools, no secrets,
+and its output is only shown as labelled text. The details are in docs/security.md.
