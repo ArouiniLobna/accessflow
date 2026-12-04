@@ -19,13 +19,16 @@ def estimate_tokens(text: str) -> int:
 
 
 class MockLLMProvider:
-    def __init__(self, replies: Iterable[str | Exception] = ()) -> None:
+    def __init__(
+        self, replies: Iterable[str | Exception] = (), default_reply: str = DEFAULT_REPLY
+    ) -> None:
         self._replies: deque[str | Exception] = deque(replies)
+        self._default_reply = default_reply
         self.requests: list[LLMRequest] = []
 
     async def generate(self, request: LLMRequest) -> LLMResponse:
         self.requests.append(request)
-        reply = self._replies.popleft() if self._replies else DEFAULT_REPLY
+        reply = self._replies.popleft() if self._replies else self._default_reply
 
         if isinstance(reply, Exception):
             raise reply

@@ -2,13 +2,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from app.schemas.audit import Issue
-from app.schemas.explanation import ExplanationContent
-from app.services.audit_import import audit_from_axe_report
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.schemas.audit import Issue
 from app.schemas.axe import AxeReport
+from app.schemas.explanation import ExplanationContent
+from app.services.audit_import import audit_from_axe_report
 
 FIXTURE_PATH = Path(__file__).parent.parent / "fixtures" / "sample_audit_axe.json"
 
@@ -40,12 +40,11 @@ def sample_issue(sample_axe_report: AxeReport) -> Issue:
 def valid_explanation() -> ExplanationContent:
     return ExplanationContent(
         summary="The logo image has no text alternative.",
-        user_impact="Screen reader users hear nothing useful, or the " \
+        user_impact="Screen reader users hear nothing useful, or the "
         "file name, instead of the logo.",
         how_to_fix='Add an alt attribute describing the image, or alt="" '
-        'if it is purely decorative.',
+        "if it is purely decorative.",
         code_example='<img src="/logo.png" alt="AccessFlow">',
-        manual_checks=["Turn on a screen reader and check what "
-        "is announced for the logo."],
+        manual_checks=["Turn on a screen reader and check what is announced for the logo."],
         caveats=[],
     )

@@ -292,3 +292,48 @@ tests run on it, for free.
 The provider interface is a Python Protocol, which Python itself never checks. mypy
 now runs locally and in CI, so a provider that doesn't match the interface fails the
 build, the same way a broken interface does in TypeScript.
+
+## AI explanations follow a fixed form
+
+An explanation has six parts: a summary, who it affects, how to fix it, an optional
+code example, manual checks and caveats. Manual checks are required, so an answer
+that skips them is rejected. There's no field for links or references: a model asked
+for sources from memory tends to invent them. Real sources come later, from
+retrieved documents.
+
+The form described in the prompt is generated from the same Pydantic model that
+checks the reply, so the two can't drift apart. Every reply is checked before use;
+anything that isn't valid JSON in the right shape is rejected with a clear error,
+and extra fields the model adds are ignored.
+
+## Prompts are versioned code
+
+Prompts live in their own module with a version string, and are tested like other
+code. Only the issue fields the model needs are sent, long HTML is cut short, and
+the issue data is fenced off as data, not instructions. That fence isn't watertight
+yet; prompt injection gets its own task.
+
+## The explanation endpoint
+
+`POST /api/v1/issues/{id}/explanation` takes an issue ID, never issue text. The
+server looks up the evidence itself, so nobody can use the endpoint to send their
+own text to a paid model. It's a POST because GET requests get prefetched and
+followed by crawlers, and none of that should ever trigger a model call.
+
+Each call has a timeout. If the provider fails or times out, it's tried once more
+after a short pause. If the model answers but the answer is unusable, it isn't
+retried: that doubles the cost of something already failing. A provider that's
+down gives a 503, an unusable answer gives a 502, and both tell the user to try
+again without revealing what the model said.
+
+Successful explanations are cached in memory, keyed by issue, prompt version and
+provider, so nothing is paid for twice and a changed prompt or provider gets fresh
+answers. Failures are never cached.
+
+## Configuration comes from the environment
+
+Settings like the provider, timeout and retry delay are read from environment
+variables or a local .env file, and validated when the server starts, so a typo
+stops it straight away. `.env.example` lists every setting; `.env` itself is never
+committed. While the app runs on the mock provider, it returns a demo explanation
+that says plainly no AI model was used, and the response is marked as mock.

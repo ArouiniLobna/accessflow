@@ -27,7 +27,7 @@ class ExplanationContent(BaseModel):
         max_length=1200,
         description="concrete steps s front end developer should take to fix it.",
     )
-    code_example: str = Field(
+    code_example: str | None = Field(
         min_length=1,
         max_length=1500,
         description="a short corrected code snippet, or null if an example wouldn't help",
@@ -42,3 +42,12 @@ class ExplanationContent(BaseModel):
         max_length=4,
         description="Anything uncertain, or situations where the fix might not apply.",
     )
+
+
+class ExplanationResponse(BaseModel):
+    issue_id: str
+    content: ExplanationContent
+    model: str
+    is_mock: bool
+    prompt_version: str
+    from_cache: bool

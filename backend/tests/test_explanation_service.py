@@ -52,6 +52,12 @@ def test_reply_without_manual_checks_is_rejected(valid_explanation: ExplanationC
         parse_explanation(reply)
 
 
+def test_reply_without_a_code_example_is_accepted(valid_explanation: ExplanationContent):
+    reply = json.dumps({**valid_explanation.model_dump(), "code_example": None})
+
+    assert parse_explanation(reply).code_example is None
+
+
 @pytest.mark.anyio
 async def test_explain_issue_returns_validated_content_and_metadata(
     sample_issue: Issue, valid_explanation: ExplanationContent

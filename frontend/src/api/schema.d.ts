@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{issue_id}/explanation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain Issue Endpoint */
+        post: operations["explain_issue_endpoint_api_v1_issues__issue_id__explanation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -74,6 +91,53 @@ export interface components {
             engine: string;
             /** Issues */
             issues: components["schemas"]["Issue"][];
+        };
+        /** ExplanationContent */
+        ExplanationContent: {
+            /**
+             * Summary
+             * @description what the problem is, in one or two plain sentences.
+             */
+            summary: string;
+            /**
+             * User Impact
+             * @description who is affected by this problem and how they experience it
+             */
+            user_impact: string;
+            /**
+             * How To Fix
+             * @description concrete steps s front end developer should take to fix it.
+             */
+            how_to_fix: string;
+            /**
+             * Code Example
+             * @description a short corrected code snippet, or null if an example wouldn't help
+             */
+            code_example: string | null;
+            /**
+             * Manual Checks
+             * @description Steps a person should take to confirm the fix by hand.
+             */
+            manual_checks: string[];
+            /**
+             * Caveats
+             * @description Anything uncertain, or situations where the fix might not apply.
+             */
+            caveats?: string[];
+        };
+        /** ExplanationResponse */
+        ExplanationResponse: {
+            /** Issue Id */
+            issue_id: string;
+            content: components["schemas"]["ExplanationContent"];
+            /** Model */
+            model: string;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Prompt Version */
+            prompt_version: string;
+            /** From Cache */
+            from_cache: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -245,6 +309,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TriageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_issue_endpoint_api_v1_issues__issue_id__explanation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplanationResponse"];
                 };
             };
             /** @description Validation Error */

@@ -85,6 +85,48 @@
           }
         }
       }
+    },
+    "/api/v1/issues/{issue_id}/explanation": {
+      "post": {
+        "tags": [
+          "explanations"
+        ],
+        "summary": "Explain Issue Endpoint",
+        "operationId": "explain_issue_endpoint_api_v1_issues__issue_id__explanation_post",
+        "parameters": [
+          {
+            "name": "issue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Issue Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -125,6 +167,114 @@
           "issues"
         ],
         "title": "Audit"
+      },
+      "ExplanationContent": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Summary",
+            "description": "what the problem is, in one or two plain sentences."
+          },
+          "user_impact": {
+            "type": "string",
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "User Impact",
+            "description": "who is affected by this problem and how they experience it"
+          },
+          "how_to_fix": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "How To Fix",
+            "description": "concrete steps s front end developer should take to fix it."
+          },
+          "code_example": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Example",
+            "description": "a short corrected code snippet, or null if an example wouldn't help"
+          },
+          "manual_checks": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Manual Checks",
+            "description": "Steps a person should take to confirm the fix by hand."
+          },
+          "caveats": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Caveats",
+            "description": "Anything uncertain, or situations where the fix might not apply."
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "user_impact",
+          "how_to_fix",
+          "code_example",
+          "manual_checks"
+        ],
+        "title": "ExplanationContent"
+      },
+      "ExplanationResponse": {
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "title": "Issue Id"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ExplanationContent"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "from_cache": {
+            "type": "boolean",
+            "title": "From Cache"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issue_id",
+          "content",
+          "model",
+          "is_mock",
+          "prompt_version",
+          "from_cache"
+        ],
+        "title": "ExplanationResponse"
       },
       "HTTPValidationError": {
         "properties": {
