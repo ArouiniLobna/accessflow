@@ -31,13 +31,17 @@ export async function getJson<T>(
 
 export async function postJson<T>(
   path: string,
-  body: unknown,
+  body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    ...(body === undefined
+      ? {}
+      : {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
     signal,
   });
   return readJson<T>(response, `POST ${path}`);

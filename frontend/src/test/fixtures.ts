@@ -1,4 +1,10 @@
-import type { Audit, Issue, Priority, TriageResponse } from "../api/types";
+import type {
+  Audit,
+  ExplanationResponse,
+  Issue,
+  Priority,
+  TriageResponse,
+} from "../api/types";
 
 export function makeIssue(overrides: Partial<Issue> = {}): Issue {
   return {
@@ -51,5 +57,26 @@ export function makeTriageResponse(
       reasons: ["Test reason."],
     })),
     counts,
+  };
+}
+
+export function makeExplanationResponse(
+  overrides: Partial<ExplanationResponse> = {},
+): ExplanationResponse {
+  return {
+    issue_id: "abc",
+    content: {
+      summary: "The logo image has no text alternative.",
+      user_impact: "Screen reader users don't know what the image is.",
+      how_to_fix: "Add an alt attribute that describes the image.",
+      code_example: '<img src="/logo.png" alt="AccessFlow">',
+      manual_checks: ["Check what a screen reader announces for the logo."],
+      caveats: [],
+    },
+    model: "test-model",
+    is_mock: false,
+    prompt_version: "explanation-v1",
+    from_cache: false,
+    ...overrides,
   };
 }

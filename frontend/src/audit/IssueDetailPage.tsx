@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useTriage, type TriageByIssue } from "./useTriage";
+import { AiSuggestion } from "./AiSuggestion";
 import { cameFromList } from "./navigationState";
 import type { Issue, ReviewStatus } from "../api/types";
 import { PageHeading } from "../layout/PageHeading";
@@ -118,6 +119,7 @@ function IssueDetails({
           <dd>{REVIEW_STATUS_LABELS[issue.review_status ?? "unreviewed"]}</dd>
         </dl>
       </section>
+      <AiSuggestion issueId={issue.id} />
     </>
   );
 }

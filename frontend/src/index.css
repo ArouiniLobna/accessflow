@@ -91,3 +91,17 @@ pre {
 .preserve-lines {
   white-space: pre-line;
 }
+
+.notice {
+  border-left: 4px solid currentColor;
+  padding: 0.5rem 0.75rem;
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.explanation-meta {
+  font-size: 0.875rem;
+}
